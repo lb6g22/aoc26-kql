@@ -6,5 +6,6 @@ KQL Quick Reference: https://learn.microsoft.com/en-us/kusto/query/kql-quick-ref
 KQL is a query language for structured and unstructured data used by Microsoft Sentinel, Defender and products in the Azure suite. It features tabular, let and set statements to define, filter, join and return data precisely. I believe the difficulty of this challenge will entirely depend on how appropriate each individual challenge is to model as a data processing problem. (How many people named Anne in this list is easy, play a game of cards is hard).
 
 ## Completion
-- [x] Day 1 Part 1
-- [x] Day 1 Part 2 
+- [x] Day 1
+  - [x] Part 1
+  - [x] Part 2 
