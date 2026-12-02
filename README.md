@@ -9,3 +9,6 @@ KQL is a query language for structured and unstructured data used by Microsoft S
 - [x] Day 1
   - [x] Part 1
   - [x] Part 2 
+- [x] Day 2
+  - [x] Part 1
+  - [x] Part 2 
