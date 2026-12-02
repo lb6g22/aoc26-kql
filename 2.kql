@@ -1,0 +1,47 @@
+//part1
+let input = "bvbbobyyvvrbbbyvoyrvoyrybrvyrrryrbyyyvbbyvyvyyvbvvrvyyyyvrvyyvvvyoobyovyyyrvoyorbrbvvoobbbrvbbroovvovrrorbyryybbvorbbbyrryrrybvrvrvyrrvyrvbbrrobvrybovvvrrvyrybbroyrvrvovyvbororrbrybvyyvvvoybbvvybrbvvvryyrvrvbrvbybobyroyovroovyvrvbyvbobryvoybvvvoobbbrvbovyobvobyvvvybyrvvbrrbbvyryobboybrovvrvyvvybbvrrvyyvrbvyyvvyvbovobbyyyvyvvbbybrvvyrrbbbbyyyvbbbyvyobybvvvrybrbvbvvyvyobybbvooovvrbvrbrrbvvoborroorvybyvvvvvryvovovoyvbvbyvobrvvyoyvbrrbvvryyybybybvvrbrbvyoyvovrbyvyrrbybyorvybbovyrybvybrvbobvryooyrbbobrybovvvbbvvvbrrrvyvyrrvrrrrryvryvbbrrvbrbrrobrvyybvbovbrbvvrybybbvvbvbbybvoyovrvrvvbrovbrvyovobvvroboyyvyvvyvooboyyryvyvoyvyvobvoorvbybyovvybbyvyryvyvvvrbbvvrryrvyrbvybvbvyvoobvvrvvvyyorovbyvrvrvorovbrrovbyvvrryvyovrovoyyrryyyvoyrvybbvroyyyvvybyvbvovooyvvyybooovvobyoyvyobyovrrbvbbybrbvyybvrvbovvvvvbrvvvvvbrbvvorvvbbbvvboryvvvbvvybovyvbvyrbryyvrvrvryobvbvororvvvrovyyrvybobbvrrobbyrvbbvoyyrbyyrvvryvroybr";
+let wp_order = dynamic(['r', 'o', 'y', 'g', 'b', 'v']);
+let get_move_distance = (next_wp: string, current_wp: string) {
+    let diff = array_index_of(wp_order,next_wp) - array_index_of(wp_order,current_wp);
+    iff(diff < 1, diff + 6, diff)
+};
+//extract characters from string into rows 
+range n from 0 to strlen(input) step 1
+| extend next_wp = substring(input, n, 1)
+| project-away n
+//remove empty row
+| where isnotempty(next_wp) 
+//give every waypoint its previous waypoint, add r here for start point
+| extend current = iff(isnotempty(prev(next_wp)), prev(next_wp), "r")
+//get the distances from each waypoint to its previous
+| extend move_dist = get_move_distance(next_wp,current)
+//sum
+| summarize sum(move_dist)
+
+//part2
+let input = "bvbbobyyvvrbbbyvoyrvoyrybrvyrrryrbyyyvbbyvyvyyvbvvrvyyyyvrvyyvvvyoobyovyyyrvoyorbrbvvoobbbrvbbroovvovrrorbyryybbvorbbbyrryrrybvrvrvyrrvyrvbbrrobvrybovvvrrvyrybbroyrvrvovyvbororrbrybvyyvvvoybbvvybrbvvvryyrvrvbrvbybobyroyovroovyvrvbyvbobryvoybvvvoobbbrvbovyobvobyvvvybyrvvbrrbbvyryobboybrovvrvyvvybbvrrvyyvrbvyyvvyvbovobbyyyvyvvbbybrvvyrrbbbbyyyvbbbyvyobybvvvrybrbvbvvyvyobybbvooovvrbvrbrrbvvoborroorvybyvvvvvryvovovoyvbvbyvobrvvyoyvbrrbvvryyybybybvvrbrbvyoyvovrbyvyrrbybyorvybbovyrybvybrvbobvryooyrbbobrybovvvbbvvvbrrrvyvyrrvrrrrryvryvbbrrvbrbrrobrvyybvbovbrbvvrybybbvvbvbbybvoyovrvrvvbrovbrvyovobvvroboyyvyvvyvooboyyryvyvoyvyvobvoorvbybyovvybbyvyryvyvvvrbbvvrryrvyrbvybvbvyvoobvvrvvvyyorovbyvrvrvorovbrrovbyvvrryvyovrovoyyrryyyvoyrvybbvroyyyvvybyvbvovooyvvyybooovvobyoyvyobyovrrbvbbybrbvyybvrvbovvvvvbrvvvvvbrbvvorvvbbbvvboryvvvbvvybovyvbvyrbryyvrvrvryobvbvororvvvrovyyrvybobbvrrobbyrvbbvoyyrbyyrvvryvroybr";
+let wp_order = dynamic(['r', 'o', 'y', 'g', 'b', 'v']);
+let get_move_distance = (next_wp: string, current_wp: string) {
+    let diff = array_index_of(wp_order,next_wp) - array_index_of(wp_order,current_wp);
+    iff(diff < 1, diff + 6, diff)
+};
+//define array order as table for lookup later
+let sorted = datatable(wp: string)['r', 'o', 'y', 'g', 'b', 'v']
+| serialize
+| extend r = row_number(0);
+//extract characters from string into rows 
+range n from 0 to strlen(input) step 1
+| extend next_wp = substring(input, n, 1)
+| project-away n
+//remove empty row
+| where isnotempty(next_wp) 
+//rearrange characters
+| lookup sorted on $left.next_wp == $right.wp
+| extend r=iff(r==0,6,r)
+| order by r desc
+//give every waypoint its previous waypoint, add r here for start point
+| extend current = iff(isnotempty(prev(next_wp)), prev(next_wp), "r")
+//get the distances from each waypoint to its previous
+| extend move_dist = get_move_distance(next_wp,current)
+//sum
+| summarize sum(move_dist)
