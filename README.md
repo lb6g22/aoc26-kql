@@ -3,7 +3,7 @@
 Advent of Code: https://adventofcode.com/2026  
 KQL Quick Reference: https://learn.microsoft.com/en-us/kusto/query/kql-quick-reference?view=microsoft-fabric
 
-KQL is a query language for structured and unstructured data used by Microsoft Sentinel, Defender and products in the Azure suite. It features tabular, let and set statements to define, filter, join and return data precisely. I believe the difficulty of this challenge will entirely depend on how appropriate each individual challenge is to model as a data processing problem. (How many people named Anne in this list is easy, play a game of cards is hard).
+KQL is a query language for structured and unstructured data used by Microsoft Sentinel, Defender and products in the Azure suite. It features tabular, let and set statements to define, filter, join and return data precisely. I believe the difficulty of this challenge will entirely depend on how appropriate each individual challenge is to model as a data processing problem. (How many people named Anne in this list is easy, play a game of cards is hard). Despite the part 1 to part 2 changes usually being modular changes, achievable with one or two functions, this will probably be a separate query in the files instead of commenting where the part 2 code si as that will look neatest.
 
 ## Completion
 - [x] Day 1
