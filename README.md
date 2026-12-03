@@ -14,4 +14,4 @@ KQL is a query language for structured and unstructured data used by Microsoft S
   - [x] Part 2 
 - [ ] Day 3
   - [x] Part 1
-  - [ ] Part 2 - Part 1 allowed for a solution based on finding the pairs of trees in rows, and comparing the pairs across rows, which a db query language can handle. Rotating for part 2 means comparing trees regardless of row/column. WHile I could use the rotate_array_left() function to bodge together a solution usi9ng the code from part 1, Im out of time.
+  - [ ] Part 2 - Part 1 allowed for a solution based on finding the pairs of trees in rows, and comparing the pairs across rows, which a db query language can handle. Rotating for part 2 means comparing trees regardless of row/column. While I could use array_shift_left() function and the code from part 1 to bodge together a solution, it would likely be far too heavy to actually run.
