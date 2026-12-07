@@ -666,40 +666,18 @@ let input = datatable(barcode:string)[
     "ggv", "?gy?", "ggbg?b", "v???o??g", "o??b", "??",
     "o????or?", "g?g?????"
 ];
-//check all list elements are the same, accounting for ?s and ignoring the last remainder letter
+//lens is used to give possible pattern lengths per barcode later
 let lens = dynamic([2,3,4,5,6,7,8,9]);
 let solve_patterns = (T:(barcode: string)) {
     T
     | extend barcode_len = strlen(barcode)
-    | extend barcode_wrapped = strcat(barcode, barcode)
     | extend pattern_size = array_slice(lens,0,barcode_len-2)
     | mv-expand pattern_size to typeof(int)
-    | extend chunks = ceiling(toreal(barcode_len) / pattern_size)
-    | extend split_indexes = repeat(pattern_size, toint(chunks))
-    | mv-apply split_indexes to typeof (int) on (
-        extend r = row_number(0)
-        | extend split_indexes = split_indexes * r
-        | summarize make_list(split_indexes)
-        )
-    | extend remainder = list_split_indexes[-1] + pattern_size - barcode_len
-    | extend query_str = substring(barcode_wrapped,0,barcode_len)
-    | mv-apply index=list_split_indexes to typeof (int) on (
-        extend sections = substring(barcode_wrapped, index, pattern_size)
-        | summarize list_sections=make_list(sections)
-        )
-    | extend last_index = array_length(list_sections) - 1
-    | mv-apply with_itemindex=index section=list_sections to typeof(string) on (
-        extend section = iff (index == last_index and remainder > 0, strcat(substring(section,0,pattern_size-remainder),strrep('?',remainder)), section)
-        | extend chars = extract_all("(.)",section)
-        | extend zipped = zip(chars,next(chars))
-        | mv-apply zipped to typeof(dynamic) on (
-            extend good = array_length(zipped) == 1
-                          or tostring(zipped[0]) == "?"
-                          or tostring(zipped[1]) == "?"
-                          or tostring(zipped[0]) == tostring(zipped[1])
-            | summarize good=count()==countif(good) 
-        )
-        | summarize good=count()==countif(good) 
+    | extend arr = extract_all("(.)", barcode)
+    | mv-apply with_itemindex=index character = arr to typeof(string) on (
+        summarize make_set(character) by index % pattern_size
+        | extend good = array_length(set_character) == 1 or (array_length(set_character) == 2 and set_character contains "?")
+        | summarize good=count() == countif(good)
     )
     | where good
     | summarize out = min(pattern_size) by barcode
