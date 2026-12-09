@@ -667,11 +667,12 @@ let input = datatable(barcode:string)[
     "o????or?", "g?g?????"
 ];
 //lens is used to give possible pattern lengths per barcode later
-let lens = dynamic([2,3,4,5,6,7,8,9]);
+let lens = dynamic([1,2,3,4,5,6,7,8]);
 let solve_patterns = (T:(barcode: string)) {
     T
+    | serialize | extend r = row_number(0)
     | extend barcode_len = strlen(barcode)
-    | extend pattern_size = array_slice(lens,0,barcode_len-2)
+    | extend pattern_size = array_slice(lens,0,barcode_len-1)
     | mv-expand pattern_size to typeof(int)
     | extend arr = extract_all("(.)", barcode)
     | mv-apply with_itemindex=index character = arr to typeof(string) on (
@@ -680,7 +681,7 @@ let solve_patterns = (T:(barcode: string)) {
         | summarize good=count() == countif(good)
     )
     | where good
-    | summarize out = min(pattern_size) by barcode
+    | summarize out = min(pattern_size) by barcode,r
 };
 let filter_easy_cases = (T:(barcode:string)) {
     T
