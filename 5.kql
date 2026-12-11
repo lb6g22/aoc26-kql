@@ -1,0 +1,42 @@
+//part 1
+let input = "[0->3] [/2] [9] [bksp] [oct] [*5] [1->9] [4] [*7]";
+let commands = array_concat(
+    extract_all("\\[([a-z0-9\\*->\\/]*)\\]", input),
+    dynamic([""])
+);
+let start_points = array_concat(
+    extract_all("\\[(.)\\]",input),
+    extract_all("\\[(0->.)\\]",input)
+);
+let dec_to_oct = (input:int){
+    let ones = binary_and(input, 7);//00000111
+    let eights = binary_and(binary_shift_right(input,3),7);
+    let sixty_fours = binary_and(binary_shift_right(input,6),7);
+    let five_twelves = binary_and(binary_shift_right(input,9),7);
+    toint(strcat(five_twelves,sixty_fours,eights,ones));
+};
+let docommand = (command: string, input: int){
+    let str_input = tostring(input);
+    case(
+        strlen(command) == 1 and input == 0, toint(command),
+        strlen(command) == 1, toint(strcat(str_input,command)),
+        command startswith "*", input * toint(split(command, "*")[1]),
+        command startswith "/" , input / toint(split(command,"/")[1]),//int / int rounds down
+        command contains "->", toint(replace_string(str_input, tostring(split(command,"->")[0]), tostring(split(command,"->")[1]))),
+        command == "oct", dec_to_oct(input),
+        command == "bksp", toint(coalesce(substring(str_input,0,strlen(str_input)-1),"0")),
+        input
+    )
+};
+let process = (c1:string,c2:string,c3:string){
+    docommand(c3,docommand(c2,docommand(c1,0)))
+};
+range i from 0 to array_length(start_points)-1 step 1
+| extend c1 = start_points[i]
+| mv-expand c2 = commands
+| mv-expand c3 = commands
+| extend c3 = iff(isempty(c2),"",c3)
+| project-away i
+| extend out = process(c1,c2,c3)
+| distinct out
+| summarize sum(out)
