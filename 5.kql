@@ -40,3 +40,45 @@ range i from 0 to array_length(start_points)-1 step 1
 | extend out = process(c1,c2,c3)
 | distinct out
 | summarize sum(out)
+
+//part 2 
+let input = "[0->3] [/2] [9] [bksp] [oct] [*5] [1->9] [4] [*7]";
+let commands = extract_all("\\[([a-z0-9\\*->\\/]*)\\]", input);
+let dec_to_oct = (input: int) {
+    let ones = binary_and(input, 7);//00000111
+    let eights = binary_and(binary_shift_right(input, 3), 7);
+    let sixty_fours = binary_and(binary_shift_right(input, 6), 7);
+    let five_twelves = binary_and(binary_shift_right(input, 9), 7);
+    let four_oh_nine_sixes = binary_and(binary_shift_right(input, 12), 7);
+    toint(strcat(four_oh_nine_sixes, five_twelves, sixty_fours, eights, ones));
+};
+let docommand = (command: string, input: int) {
+    let str_input = tostring(input);
+    let output = case(
+       strlen(command) == 1 and input == 0, toint(command),
+       strlen(command) == 1, toint(strcat(str_input, command)),
+       command startswith "*", input * toint(split(command, "*")[1]),
+       command startswith "/", input / toint(split(command, "/")[1]),//int / int rounds down
+       command contains "->", toint(replace_string(str_input, tostring(split(command, "->")[0]),tostring(split(command, "->")[1]))),
+       command == "oct", dec_to_oct(input),
+       command == "bksp", toint(coalesce(substring(str_input, 0, strlen(str_input) - 1),"0")),
+       input
+    );
+    toint(iff(strlen(tostring(output)) >= 5, input, output))
+};
+//guess what KQL doesnt have - loops OR recursions!
+//but it does have graphs!
+range num from 0 to 9999 step 1
+| extend num = toint(num)
+| extend commands = commands
+| mv-expand command = commands
+| extend connection = docommand(command, num)
+| distinct num, connection
+| where num != connection
+| where connection != 0
+| make-graph num --> connection with_node_id = num
+| graph-match cycles=none (start) -[ connections * 1 .. 11 ]-> (destination)
+    where start.num == 0
+    project from = start.num, to_node = destination.num
+| distinct to_node
+| summarize sum(to_node)
