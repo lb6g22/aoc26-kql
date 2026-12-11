@@ -18,6 +18,6 @@ KQL is a query language for structured and unstructured data used by Microsoft S
 - [x] Day 4
   - [x] Part 1
   - [x] Part 2
-- [ ] Day 5
+- [x] Day 5
   - [x] Part 1
-  - [ ] Part 2 - Requires looping/recursion, which KQL does not have.
+  - [x] Part 2 - Used graphing in place of loops/recursion without having a query that is too heavy! yay!
