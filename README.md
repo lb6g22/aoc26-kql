@@ -21,3 +21,6 @@ KQL is a query language for structured and unstructured data used by Microsoft S
 - [x] Day 5
   - [x] Part 1
   - [x] Part 2 - Used graphing in place of loops/recursion without having a query that is too heavy! yay!
+- [ ] Day 6
+  - [ ] Part 1 - Too much in series - KQL thrives off of parallel operations. Solution would require 40 iterations of a function in series, gets lost in optimization stage trying to map the depth
+  - [ ] Part 2
